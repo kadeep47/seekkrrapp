@@ -5,11 +5,11 @@ A modular, scalable location-based questing platform that supports web applicati
 ## Project Structure
 
 ```
-seeker/
-├── content/                    # React web application
+seekkrrapp/
+├── content/                    # React web application (scaffold)
 ├── backend/                   # FastAPI backend server
-├── apps/mobile/              # Flutter mobile application
-├── .github/workflows/        # CI/CD pipelines
+├── apps/mobile/              # Flutter mobile application (scaffold)
+├── .github/workflows/        # CI/CD pipeline definitions
 ├── docker-compose.yml        # Local development environment
 └── README.md
 ```
@@ -27,8 +27,8 @@ seeker/
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
-   cd seeker
+   git clone https://github.com/kadeep47/seekkrrapp.git
+   cd seekkrrapp
    ```
 
 2. **Set up environment variables**
@@ -118,7 +118,7 @@ The Seeker platform follows a modern, scalable architecture:
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project intends to use the MIT License (`package.json` declares `"license": "MIT"`). ⚠️ No `LICENSE` file is currently committed in the repository root.
 
 ## Support
 

@@ -146,12 +146,19 @@ The application uses environment variables for configuration. Key settings:
 - `GET /health`: Health check
 - `GET /api/v1/status`: API status
 
-### Authentication (Coming Soon)
+### Authentication (Implemented)
 
 - `POST /api/v1/auth/register`: User registration
 - `POST /api/v1/auth/login`: User login
 - `POST /api/v1/auth/refresh`: Token refresh
 - `POST /api/v1/auth/logout`: User logout
+- `GET /api/v1/auth/me`: Current user info
+- `GET /api/v1/auth/validate-token`: Validate bearer token
+- `POST /api/v1/auth/verify-email/{user_id}`: Verify email address
+- `POST /api/v1/auth/change-password`: Change password
+- `POST /api/v1/auth/forgot-password`: Request password reset
+- `POST /api/v1/auth/reset-password`: Reset password with token
+- `POST /api/v1/auth/deactivate`: Deactivate account
 
 ### Users (Coming Soon)
 
