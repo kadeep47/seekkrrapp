@@ -1,21 +1,23 @@
 """Authentication router with all auth endpoints."""
 
+from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.orm import Session
 
 from src.database.config import get_db
-from src.database.schemas import (
-    LoginRequest, RegisterRequest, Token, User as UserSchema
-)
+from src.database.schemas import LoginRequest, RegisterRequest
 from src.database.models import User
 from src.auth.service import AuthService
 from src.auth.dependencies import get_auth_service, get_current_user, get_current_verified_user
-from src.auth.security import refresh_access_token, verify_token, create_access_token
+from src.auth.security import (
+    create_access_token,
+    get_password_hash,
+    refresh_access_token,
+    verify_token,
+)
 from src.auth.email import email_service
 from src.common.responses import create_response
 from src.common.exceptions import AuthenticationError, ConflictError, ValidationError
-from src.common.dependencies import get_current_request_id
-from datetime import timedelta
 
 router = APIRouter()
 
@@ -294,7 +296,6 @@ async def reset_password(
             )
         
         # Update password
-        from src.auth.security import get_password_hash
         user.password_hash = get_password_hash(new_password)
         auth_service.db.commit()
         

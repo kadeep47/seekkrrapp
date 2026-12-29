@@ -3,7 +3,6 @@
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from typing import Optional
 import logging
 
 from src.common.config import get_settings
@@ -38,13 +37,10 @@ class EmailService:
             msg.attach(MIMEText(body, 'html' if is_html else 'plain'))
             
             # Connect to server and send email
-            server = smtplib.SMTP(self.smtp_host, self.smtp_port)
-            server.starttls()
-            server.login(self.smtp_user, self.smtp_password)
-            
-            text = msg.as_string()
-            server.sendmail(self.smtp_user, to_email, text)
-            server.quit()
+            with smtplib.SMTP(self.smtp_host, self.smtp_port) as server:
+                server.starttls()
+                server.login(self.smtp_user, self.smtp_password)
+                server.sendmail(self.smtp_user, to_email, msg.as_string())
             
             logger.info(f"Email sent successfully to {to_email}")
             return True

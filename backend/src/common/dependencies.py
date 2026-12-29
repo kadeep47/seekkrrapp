@@ -1,31 +1,12 @@
 """Common dependencies for FastAPI endpoints."""
 
-from fastapi import Depends, HTTPException, status, Request
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from sqlalchemy.orm import Session
 from typing import Optional
-import redis
-
-from src.database.config import get_db, get_redis
-from src.common.config import get_settings
-
-settings = get_settings()
-security = HTTPBearer(auto_error=False)
+from fastapi import HTTPException, status, Request
 
 
 def get_current_request_id(request: Request) -> Optional[str]:
     """Get the current request ID from request state."""
     return getattr(request.state, "request_id", None)
-
-
-def get_database_session() -> Session:
-    """Get database session dependency."""
-    return Depends(get_db)
-
-
-def get_redis_client() -> redis.Redis:
-    """Get Redis client dependency."""
-    return Depends(get_redis)
 
 
 def get_pagination_params(
@@ -59,7 +40,7 @@ def get_pagination_params(
     }
 
 
-# Authentication dependencies are now in src.auth.dependencies
-# Import them here for backward compatibility
+# Authentication dependencies live in src.auth.dependencies
+# Re-exported here for backward compatibility
 from src.auth.dependencies import get_current_user_optional as get_optional_current_user
 from src.auth.dependencies import get_current_user

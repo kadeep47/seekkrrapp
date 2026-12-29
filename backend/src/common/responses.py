@@ -1,10 +1,15 @@
 """Common response models and utilities."""
 
 from typing import Any, Dict, Optional, Generic, TypeVar
-from pydantic import BaseModel
-from datetime import datetime
+from pydantic import BaseModel, Field
+from datetime import datetime, timezone
 
 T = TypeVar('T')
+
+
+def _utc_now() -> datetime:
+    """Return current UTC timestamp."""
+    return datetime.now(timezone.utc)
 
 
 class PaginationInfo(BaseModel):
@@ -22,7 +27,7 @@ class ApiResponse(BaseModel, Generic[T]):
     success: bool = True
     data: Optional[T] = None
     message: Optional[str] = None
-    timestamp: datetime = datetime.utcnow()
+    timestamp: datetime = Field(default_factory=_utc_now)
     request_id: Optional[str] = None
 
 
@@ -31,7 +36,7 @@ class PaginatedResponse(BaseModel, Generic[T]):
     success: bool = True
     data: list[T]
     pagination: PaginationInfo
-    timestamp: datetime = datetime.utcnow()
+    timestamp: datetime = Field(default_factory=_utc_now)
     request_id: Optional[str] = None
 
 
@@ -39,7 +44,7 @@ class ErrorResponse(BaseModel):
     """Error response model."""
     success: bool = False
     error: Dict[str, Any]
-    timestamp: datetime = datetime.utcnow()
+    timestamp: datetime = Field(default_factory=_utc_now)
     request_id: Optional[str] = None
 
 

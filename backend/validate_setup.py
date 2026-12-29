@@ -4,28 +4,28 @@
 import sys
 import os
 
-# Add src to path
-sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
+# Add backend root to path so `src.*` imports match main.py
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 
 def validate_imports():
     """Validate that all imports work correctly."""
     try:
         print("Validating imports...")
-        
-        # Test basic imports
-        from common.config import get_settings
-        from common.middleware import RequestLoggingMiddleware
-        from common.exceptions import SeekerException
-        from common.responses import create_response
-        from common.dependencies import get_pagination_params
-        from common.logging import setup_logging
-        from common.openapi import setup_openapi
-        from database.config import Base, get_db
-        from api.v1.router import api_router
-        
+
+        from src.common.config import get_settings
+        from src.common.middleware import RequestLoggingMiddleware
+        from src.common.exceptions import SeekerException
+        from src.common.responses import create_response
+        from src.common.dependencies import get_pagination_params
+        from src.common.logging import setup_logging
+        from src.common.openapi import setup_openapi
+        from src.database.config import Base, get_db
+        from src.api.v1.router import api_router
+
         print("✓ All imports successful")
         return True
-        
+
     except ImportError as e:
         print(f"✗ Import error: {e}")
         return False
@@ -38,17 +38,17 @@ def validate_settings():
     """Validate settings configuration."""
     try:
         print("Validating settings...")
-        
-        from common.config import get_settings
+
+        from src.common.config import get_settings
         settings = get_settings()
-        
+
         assert settings.app_name == "Seeker API"
         assert settings.app_version == "1.0.0"
         assert settings.api_v1_prefix == "/api/v1"
-        
+
         print("✓ Settings validation successful")
         return True
-        
+
     except Exception as e:
         print(f"✗ Settings validation error: {e}")
         return False
@@ -58,9 +58,7 @@ def validate_fastapi_app():
     """Validate FastAPI application creation."""
     try:
         print("Validating FastAPI application...")
-        
-        # Import main app
-        sys.path.append(os.path.dirname(__file__))
+
         from main import app
         
         assert app.title == "Seeker API"

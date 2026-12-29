@@ -1,12 +1,18 @@
 """Common exception classes and handlers."""
 
-from fastapi import HTTPException, Request
+from datetime import datetime, timezone
+from fastapi import Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+def _utc_timestamp() -> str:
+    """Return current UTC timestamp in ISO 8601 format."""
+    return datetime.now(timezone.utc).isoformat()
 
 
 class SeekerException(Exception):
@@ -67,7 +73,7 @@ async def seeker_exception_handler(request: Request, exc: SeekerException):
                 "details": exc.details
             },
             "request_id": getattr(request.state, "request_id", None),
-            "timestamp": "2024-01-01T00:00:00Z"  # Will be replaced with actual timestamp
+            "timestamp": _utc_timestamp()
         }
     )
 
@@ -85,7 +91,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
                 "details": {}
             },
             "request_id": getattr(request.state, "request_id", None),
-            "timestamp": "2024-01-01T00:00:00Z"
+            "timestamp": _utc_timestamp()
         }
     )
 
@@ -105,6 +111,6 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
                 }
             },
             "request_id": getattr(request.state, "request_id", None),
-            "timestamp": "2024-01-01T00:00:00Z"
+            "timestamp": _utc_timestamp()
         }
     )

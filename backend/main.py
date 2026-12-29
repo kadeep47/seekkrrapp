@@ -1,12 +1,14 @@
 """Main FastAPI application."""
 
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from dotenv import load_dotenv
-import logging
-from datetime import datetime
 
 # Load environment variables
 load_dotenv()
@@ -32,6 +34,26 @@ logger = logging.getLogger(__name__)
 # Get settings
 settings = get_settings()
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application startup and shutdown lifecycle."""
+    logger.info(f"Starting {settings.app_name} v{settings.app_version}")
+
+    if test_db_connection():
+        logger.info("Database connection successful")
+    else:
+        logger.error("Database connection failed")
+
+    if test_redis_connection():
+        logger.info("Redis connection successful")
+    else:
+        logger.error("Redis connection failed")
+
+    yield
+
+    logger.info(f"Shutting down {settings.app_name}")
+
+
 # Create FastAPI application
 app = FastAPI(
     title=settings.app_name,
@@ -39,7 +61,8 @@ app = FastAPI(
     version=settings.app_version,
     docs_url="/docs",
     redoc_url="/redoc",
-    debug=settings.debug
+    debug=settings.debug,
+    lifespan=lifespan,
 )
 
 # Add middleware
@@ -64,30 +87,6 @@ app.include_router(api_router)
 setup_openapi(app)
 
 
-@app.on_event("startup")
-async def startup_event():
-    """Application startup event."""
-    logger.info(f"Starting {settings.app_name} v{settings.app_version}")
-    
-    # Test database connection
-    if test_db_connection():
-        logger.info("Database connection successful")
-    else:
-        logger.error("Database connection failed")
-    
-    # Test Redis connection
-    if test_redis_connection():
-        logger.info("Redis connection successful")
-    else:
-        logger.error("Redis connection failed")
-
-
-@app.on_event("shutdown")
-async def shutdown_event():
-    """Application shutdown event."""
-    logger.info(f"Shutting down {settings.app_name}")
-
-
 @app.get("/")
 async def root(request: Request):
     """Root endpoint with API information."""
@@ -98,7 +97,7 @@ async def root(request: Request):
             "docs": "/docs",
             "redoc": "/redoc",
             "api_prefix": settings.api_v1_prefix,
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         },
         message="API is running successfully",
         request_id=getattr(request.state, "request_id", None)
@@ -122,7 +121,7 @@ async def health_check(request: Request):
                 "database": "connected" if db_status else "disconnected",
                 "redis": "connected" if redis_status else "disconnected"
             },
-            "timestamp": datetime.utcnow().isoformat()
+            "timestamp": datetime.now(timezone.utc).isoformat()
         },
         request_id=getattr(request.state, "request_id", None)
     )
