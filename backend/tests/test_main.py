@@ -1,6 +1,5 @@
 """Tests for the main FastAPI application."""
 
-import pytest
 from fastapi.testclient import TestClient
 from unittest.mock import patch
 
@@ -19,8 +18,8 @@ def test_root_endpoint():
     assert data["data"]["version"] == "1.0.0"
 
 
-@patch("src.database.config.test_db_connection", return_value=True)
-@patch("src.database.config.test_redis_connection", return_value=True)
+@patch("main.test_db_connection", return_value=True)
+@patch("main.test_redis_connection", return_value=True)
 def test_health_endpoint_healthy(mock_redis, mock_db):
     """Test health endpoint when services are healthy."""
     response = client.get("/health")
@@ -32,8 +31,8 @@ def test_health_endpoint_healthy(mock_redis, mock_db):
     assert data["data"]["checks"]["redis"] == "connected"
 
 
-@patch("src.database.config.test_db_connection", return_value=False)
-@patch("src.database.config.test_redis_connection", return_value=False)
+@patch("main.test_db_connection", return_value=False)
+@patch("main.test_redis_connection", return_value=False)
 def test_health_endpoint_unhealthy(mock_redis, mock_db):
     """Test health endpoint when services are unhealthy."""
     response = client.get("/health")

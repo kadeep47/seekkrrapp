@@ -1,13 +1,12 @@
 """Authentication service layer."""
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Dict, Any
 from sqlalchemy.orm import Session
-from fastapi import HTTPException, status
 
 from src.database.models import User, UserStats
-from src.database.schemas import UserCreate, RegisterRequest
+from src.database.schemas import RegisterRequest
 from src.auth.security import get_password_hash, authenticate_user, create_tokens_for_user
 from src.common.exceptions import ConflictError, AuthenticationError, ValidationError
 
@@ -95,7 +94,7 @@ class AuthService:
             raise AuthenticationError("Invalid email or password")
         
         # Update last login time
-        user.last_login_at = datetime.utcnow()
+        user.last_login_at = datetime.now(timezone.utc)
         self.db.commit()
         
         # Create tokens
@@ -134,7 +133,7 @@ class AuthService:
             return False
         
         user.is_verified = True
-        user.email_verified_at = datetime.utcnow()
+        user.email_verified_at = datetime.now(timezone.utc)
         self.db.commit()
         return True
     

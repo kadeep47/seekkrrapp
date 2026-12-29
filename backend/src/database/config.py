@@ -1,27 +1,28 @@
 """Database configuration and connection management."""
 
-import os
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
-import redis
+import logging
 from typing import Generator
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker
+import redis
 
+from src.common.config import get_settings
 # Import models to ensure they are registered with Base
 from .models import Base
 
-# Database URL from environment
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://seeker:dev_password@localhost:5432/seeker_dev")
+logger = logging.getLogger(__name__)
+settings = get_settings()
 
-# Redis URL from environment
-REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379")
+# Exported for Alembic and scripts
+DATABASE_URL = settings.database_url
+REDIS_URL = settings.redis_url
 
 # Create SQLAlchemy engine
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
     pool_recycle=300,
-    echo=os.getenv("DEBUG", "false").lower() == "true"
+    echo=settings.debug,
 )
 
 # Create SessionLocal class
@@ -45,24 +46,22 @@ def get_redis():
     return redis_client
 
 
-# Test database connection
-def test_db_connection():
+def test_db_connection() -> bool:
     """Test database connection."""
     try:
         with engine.connect() as connection:
-            connection.execute("SELECT 1")
+            connection.execute(text("SELECT 1"))
         return True
     except Exception as e:
-        print(f"Database connection failed: {e}")
+        logger.error(f"Database connection failed: {e}")
         return False
 
 
-# Test Redis connection
-def test_redis_connection():
+def test_redis_connection() -> bool:
     """Test Redis connection."""
     try:
         redis_client.ping()
         return True
     except Exception as e:
-        print(f"Redis connection failed: {e}")
+        logger.error(f"Redis connection failed: {e}")
         return False

@@ -1,7 +1,7 @@
 """Tests for authentication system."""
 
 import pytest
-from datetime import datetime, timedelta
+from datetime import timedelta
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
